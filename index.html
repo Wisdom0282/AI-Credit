@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KreditAI — iPhone 12 Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── OUTER STAGE ─── */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background: #1a1a1e;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px 60px;
+  font-family: 'Sora', sans-serif;
+}
+
+/* Subtle grid bg */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events:none;
+}
+
+/* ─── PHONE SHELL ─── */
+.phone-shell {
+  position: relative;
+  width: 393px;          /* iPhone 12 logical width */
+  flex-shrink: 0;
+}
+
+/* Outer frame */
+.phone-frame {
+  position: relative;
+  width: 393px;
+  height: 852px;          /* iPhone 12 logical height */
+  background: #1c1c1e;
+  border-radius: 54px;
+  box-shadow:
+    0 0 0 1.5px #3a3a3c,
+    0 0 0 3px #2a2a2c,
+    0 30px 80px rgba(0,0,0,0.7),
+    0 10px 30px rgba(0,0,0,0.5),
+    inset 0 0 0 1px #4a4a4e;
+  overflow: hidden;
+}
+
+/* Screen bezel inside frame */
+.phone-screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 54px;
+  overflow: hidden;
+  background: #0b0f0a;
+}
+
+/* Notch */
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1c1c1e;
+  border-radius: 0 0 20px 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.notch-camera {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  position: relative;
+}
+
+.notch-camera::after {
+  content:'';
+  position:absolute;
+  width:5px; height:5px;
+  border-radius:50%;
+  background:#1a3a5c;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+}
+
+.notch-speaker {
+  width: 52px; height: 5px;
+  background: #0f0f0f;
+  border-radius: 100px;
+}
+
+/* Side buttons */
+.btn-vol-up {
+  position:absolute;
+  left:-3px; top:160px;
+  width:4px; height:36px;
+  background:#2a2a2c;
+  border-radius:2px 0 0 2px;
+  box-shadow:-1px 0 0 #1a1a1c;
+}
+
+.btn-vol-down {
+  position:absolute;
+  left:-3px; top:208px;
+  width:4px; height:36px;
+  background:#2a2a2c;
+  border-radius:2px 0 0 2px;
+  box-shadow:-1px 0 0 #1a1a1c;
+}
+
+.btn-silent {
+  position:absolute;
+  left:-3px; top:120px;
+  width:4px; height:30px;
+  background:#2a2a2c;
+  border-radius:2px 0 0 2px;
+  box-shadow:-1px 0 0 #1a1a1c;
+}
+
+.btn-power {
+  position:absolute;
+  right:-3px; top:180px;
+  width:4px; height:68px;
+  background:#2a2a2c;
+  border-radius:0 2px 2px 0;
+  box-shadow:1px 0 0 #1a1a1c;
+}
+
+/* Home indicator */
+.home-indicator {
+  position:absolute;
+  bottom:8px;
+  left:50%;
+  transform:translateX(-50%);
+  width:134px; height:5px;
+  background:rgba(255,255,255,0.3);
+  border-radius:100px;
+  z-index:1000;
+}
+
+/* Screen reflection */
+.phone-frame::before {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:50%; height:100%;
+  border-radius:54px 0 0 54px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+  pointer-events:none;
+  z-index:999;
+}
+
+/* ─── INNER APP (scrollable) ─── */
+.app-scroll {
+  position:absolute;
+  top:0; left:0; right:0; bottom:0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 54px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* Respect notch at top */
+  padding-top: 0;
+}
+
+.app-scroll::-webkit-scrollbar { display:none; }
+
+/* ────────────────────────────────────
+   APP STYLES (390×844 viewport)
+──────────────────────────────────── */
+:root {
+  --bg: #0b0f0a;
+  --surface: #131810;
+  --surface2: #1a2016;
+  --border: #2a3226;
+  --green: #4ade80;
+  --green-dark: #166534;
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --text: #f0f4ef;
+  --muted: #6b7a65;
+  --muted2: #4a5445;
+}
+
+.app-root {
+  background: var(--bg);
+  min-height: 852px;
+  position:relative;
+}
+
+/* Background glow */
+.app-root::before {
+  content:'';
+  position:fixed;
+  top:0; left:0; right:0; height:400px;
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(74,222,128,0.07) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── STATUS BAR ─── */
+.status-bar {
+  height: 44px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  padding: 0 28px 8px;
+  position:sticky; top:0;
+  background: var(--bg);
+  z-index:100;
+}
+
+.status-time {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem;
+  font-weight:600;
+  color:var(--text);
+}
+
+.status-icons {
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+
+.signal-bars { display:flex; gap:2px; align-items:flex-end; }
+.signal-bars span { width:3px; background:var(--text); border-radius:1px; }
+.signal-bars span:nth-child(1){height:4px;}
+.signal-bars span:nth-child(2){height:6px;}
+.signal-bars span:nth-child(3){height:8px;}
+.signal-bars span:nth-child(4){height:10px;}
+
+.wifi-icon {
+  font-size:0.7rem;
+  color:var(--text);
+}
+
+.battery-icon {
+  width:24px; height:12px;
+  border:1.5px solid var(--text);
+  border-radius:3px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  padding:2px;
+}
+.battery-icon::after {
+  content:'';
+  position:absolute;
+  right:-4px; top:50%;
+  transform:translateY(-50%);
+  width:2px; height:5px;
+  background:var(--text);
+  border-radius:0 1px 1px 0;
+}
+.battery-fill {
+  width:80%;
+  height:100%;
+  background:var(--green);
+  border-radius:1px;
+}
+
+/* ─── TOP NAV ─── */
+.top-nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 4px 20px 14px;
+  position:relative;
+  z-index:10;
+}
+
+.back-btn, .share-btn {
+  width:36px; height:36px;
+  border-radius:50%;
+  background:var(--surface);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;
+  cursor:pointer;
+  color:var(--text);
+}
+
+.nav-title {
+  font-size:0.82rem;
+  font-weight:600;
+  letter-spacing:0.04em;
+  color:var(--muted);
+}
+
+/* ─── SCROLL CONTENT ─── */
+.scroll-content {
+  padding: 0 16px 120px;
+  position:relative;
+  z-index:5;
+}
+
+/* ─── GREETING BANNER ─── */
+.greeting-banner {
+  background: linear-gradient(135deg, var(--surface2) 0%, #1f2d1a 100%);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:20px 18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+  opacity:0;
+  animation: slideUp 0.5s ease forwards 0.1s;
+}
+
+.greeting-banner::before {
+  content:'₦';
+  position:absolute;
+  right:-8px; top:-18px;
+  font-size:8rem;
+  font-weight:800;
+  color:rgba(74,222,128,0.04);
+  line-height:1;
+  pointer-events:none;
+}
+
+.greeting-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+
+.greeting-name {
+  font-size:1.25rem;
+  font-weight:700;
+  margin-bottom:3px;
+  letter-spacing:-0.02em;
+}
+
+.greeting-name span { color:var(--green); }
+
+.greeting-loan {
+  font-size:0.73rem;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+
+.greeting-loan strong { color:var(--text); font-weight:600; }
+
+.decision-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(74,222,128,0.12);
+  border:1px solid rgba(74,222,128,0.3);
+  border-radius:100px;
+  padding:7px 14px;
+}
+
+.chip-dot {
+  width:7px; height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%,100%{box-shadow:0 0 8px var(--green);}
+  50%{box-shadow:0 0 16px var(--green),0 0 24px rgba(74,222,128,0.3);}
+}
+
+.chip-text { font-size:0.8rem; font-weight:700; color:var(--green); }
+.chip-rate {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;
+  color:var(--muted);
+}
+
+/* ─── TABS ─── */
+.tabs-row {
+  display:flex;
+  gap:6px;
+  margin-bottom:14px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  opacity:0;
+  animation:slideUp 0.4s ease forwards 0.18s;
+}
+.tabs-row::-webkit-scrollbar{display:none;}
+
+.tab-pill {
+  flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:6px 13px;
+  border-radius:100px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all 0.15s;
+}
+
+.tab-pill.active {
+  background:var(--green);
+  color:#0b0f0a;
+  border-color:var(--green);
+  font-weight:700;
+}
+
+/* ─── USSD NOTICE ─── */
+.ussd-notice {
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  background:rgba(251,191,36,0.06);
+  border:1px solid rgba(251,191,36,0.15);
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:14px;
+  font-size:0.69rem;
+  color:rgba(251,191,36,0.85);
+  line-height:1.45;
+  opacity:0;
+  animation:slideUp 0.4s ease forwards 0.22s;
+}
+
+.ussd-icon { font-size:0.95rem; flex-shrink:0; margin-top:1px; }
+
+/* ─── SCORE CARD ─── */
+.score-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:20px 18px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  opacity:0;
+  animation:slideUp 0.5s ease forwards 0.25s;
+}
+
+.score-ring-wrap { position:relative; flex-shrink:0; }
+.score-ring-wrap svg { display:block; }
+
+.ring-track { fill:none; stroke:var(--border); stroke-width:7; }
+.ring-fill {
+  fill:none;
+  stroke:var(--green);
+  stroke-width:7;
+  stroke-linecap:round;
+  stroke-dasharray:283;
+  stroke-dashoffset:283;
+  transform:rotate(-90deg);
+  transform-origin:50% 50%;
+  animation:fillRing 1.5s cubic-bezier(0.4,0,0.2,1) forwards 0.7s;
+  filter:drop-shadow(0 0 6px rgba(74,222,128,0.6));
+}
+
+@keyframes fillRing { to { stroke-dashoffset:70; } }
+
+.score-center-abs {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+
+.score-num {
+  font-size:1.55rem; font-weight:800;
+  letter-spacing:-0.04em; color:var(--green); line-height:1;
+}
+
+.score-outof {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.56rem; color:var(--muted); letter-spacing:0.04em;
+}
+
+.score-meta { flex:1; }
+.score-meta-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:5px;
+}
+.score-meta-band { font-size:0.95rem; font-weight:700; color:var(--green); margin-bottom:3px; }
+.score-meta-pct { font-size:0.72rem; color:var(--muted); margin-bottom:10px; }
+
+.score-pills { display:flex; flex-wrap:wrap; gap:5px; }
+.score-pill {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.55rem;
+  padding:3px 7px;
+  border-radius:100px;
+  border:1px solid var(--border);
+  color:var(--muted);
+}
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+  margin-top:4px;
+}
+
+.section-title {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.section-count {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.56rem; color:var(--muted2);
+}
+
+/* ─── FACTOR CARDS ─── */
+.factors-list { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+
+.factor-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  opacity:0;
+  animation:slideUp 0.45s ease forwards;
+}
+
+.factor-card:nth-child(1){animation-delay:0.32s;}
+.factor-card:nth-child(2){animation-delay:0.40s;}
+.factor-card:nth-child(3){animation-delay:0.48s;}
+.factor-card:nth-child(4){animation-delay:0.56s;}
+
+.factor-top {
+  display:flex; align-items:flex-start;
+  justify-content:space-between; margin-bottom:9px;
+}
+
+.factor-left { display:flex; align-items:center; gap:9px; flex:1; min-width:0; }
+
+.factor-icon {
+  width:34px; height:34px; border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.95rem; flex-shrink:0;
+}
+
+.fi-green{background:rgba(74,222,128,0.1);}
+.fi-amber{background:rgba(251,191,36,0.1);}
+.fi-red{background:rgba(248,113,113,0.1);}
+
+.factor-name {
+  font-size:0.78rem; font-weight:600; margin-bottom:2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+.factor-source {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.56rem; color:var(--muted); letter-spacing:0.04em;
+}
+
+.impact-tag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.57rem; padding:3px 9px;
+  border-radius:100px; font-weight:500;
+  white-space:nowrap; flex-shrink:0; margin-left:6px;
+}
+
+.tag-pos{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.2);}
+.tag-neu{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(251,191,36,0.2);}
+.tag-neg{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+
+.factor-bar-bg {
+  height:4px; background:var(--border);
+  border-radius:100px; overflow:hidden; margin-bottom:7px;
+}
+
+.factor-bar {
+  height:100%; border-radius:100px;
+  width:0; animation:barW 1s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+.fb-green{background:var(--green);animation-delay:0.75s;}
+.fb-amber{background:var(--amber);animation-delay:0.82s;}
+.fb-red{background:var(--red);animation-delay:0.88s;}
+@keyframes barW{ to{width:var(--w);} }
+
+.factor-desc { font-size:0.7rem; color:var(--muted); line-height:1.5; }
+
+/* ─── SIGNALS GRID ─── */
+.signals-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:9px; margin-bottom:14px;
+}
+
+.signal-tile {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px; padding:13px;
+  position:relative; overflow:hidden;
+  opacity:0; animation:slideUp 0.45s ease forwards;
+}
+
+.signal-tile:nth-child(1){animation-delay:0.57s;}
+.signal-tile:nth-child(2){animation-delay:0.64s;}
+.signal-tile:nth-child(3){animation-delay:0.71s;}
+.signal-tile:nth-child(4){animation-delay:0.78s;}
+.signal-tile:nth-child(5){animation-delay:0.85s;}
+.signal-tile:nth-child(6){animation-delay:0.92s;}
+
+.signal-tile-icon { font-size:1.1rem; margin-bottom:7px; display:block; }
+.signal-tile-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.55rem; letter-spacing:0.08em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:3px;
+}
+.signal-tile-value { font-size:0.9rem; font-weight:700; margin-bottom:2px; letter-spacing:-0.02em; }
+.signal-tile-sub { font-size:0.62rem; color:var(--muted); line-height:1.4; }
+
+.tile-bar { position:absolute; bottom:0; left:0; right:0; height:3px; }
+.tb-g{background:linear-gradient(90deg,var(--green-dark),var(--green));}
+.tb-a{background:linear-gradient(90deg,#92400e,var(--amber));}
+.tb-r{background:linear-gradient(90deg,#7f1d1d,var(--red));}
+
+/* ─── PLAIN CARD ─── */
+.plain-card {
+  background:linear-gradient(135deg,#1a2e18 0%,#0f1e0d 100%);
+  border:1px solid rgba(74,222,128,0.2);
+  border-radius:20px; padding:18px;
+  margin-bottom:14px;
+  opacity:0; animation:slideUp 0.5s ease forwards 0.72s;
+}
+
+.plain-card-header {
+  display:flex; align-items:center;
+  gap:8px; margin-bottom:12px;
+}
+
+.plain-icon {
+  width:26px; height:26px; border-radius:7px;
+  background:rgba(74,222,128,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;
+}
+
+.plain-title { font-size:0.75rem; font-weight:600; color:var(--green); }
+
+.plain-text {
+  font-size:0.77rem; line-height:1.7;
+  color:rgba(240,244,239,0.8); margin-bottom:12px;
+}
+
+.plain-text strong { color:var(--green); font-weight:600; }
+
+.tag-row { display:flex; flex-wrap:wrap; gap:5px; }
+.plain-tag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.57rem; padding:4px 9px;
+  border-radius:100px; letter-spacing:0.04em;
+}
+
+.pt-pos{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.25);}
+.pt-neg{background:rgba(248,113,113,0.08);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+
+/* ─── IMPROVE ─── */
+.improve-list { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+
+.improve-item {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:13px 13px 13px 46px;
+  position:relative;
+  opacity:0; animation:slideUp 0.45s ease forwards;
+}
+
+.improve-item:nth-child(1){animation-delay:0.82s;}
+.improve-item:nth-child(2){animation-delay:0.90s;}
+.improve-item:nth-child(3){animation-delay:0.98s;}
+
+.improve-num {
+  position:absolute; left:13px; top:13px;
+  width:22px; height:22px; border-radius:50%;
+  background:var(--surface2); border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem; font-weight:600; color:var(--muted);
+}
+
+.improve-action { font-size:0.77rem; font-weight:600; margin-bottom:4px; line-height:1.3; }
+.improve-desc { font-size:0.68rem; color:var(--muted); line-height:1.5; margin-bottom:5px; }
+.improve-delta { font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--green); font-weight:500; }
+
+/* ─── AUDIT ─── */
+.audit-strip {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px; padding:4px 14px;
+  margin-bottom:14px;
+  opacity:0; animation:slideUp 0.5s ease forwards 1.02s;
+}
+
+.audit-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:9px 0;
+  border-bottom:1px solid var(--border);
+}
+.audit-row:last-child{border-bottom:none;}
+
+.audit-key {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.57rem; letter-spacing:0.08em;
+  color:var(--muted); text-transform:uppercase;
+}
+
+.audit-val {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.59rem; color:var(--text); text-align:right;
+}
+
+/* ─── BOTTOM CTA ─── */
+.bottom-cta {
+  position:sticky; bottom:0;
+  padding:12px 16px 20px;
+  background:linear-gradient(to top, var(--bg) 75%, transparent);
+  z-index:50;
+}
+
+.cta-btn {
+  width:100%; padding:15px;
+  background:var(--green); color:#0b0f0a;
+  border:none; border-radius:14px;
+  font-family:'Sora',sans-serif;
+  font-size:0.88rem; font-weight:700;
+  letter-spacing:0.01em; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 0 24px rgba(74,222,128,0.3);
+  transition:transform 0.15s;
+}
+
+.cta-btn:active { transform:scale(0.98); }
+
+.cta-sub {
+  text-align:center;
+  font-size:0.62rem; color:var(--muted);
+  margin-top:5px;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.04em;
+}
+
+/* Animation */
+@keyframes slideUp {
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<!-- ── PHONE SHELL ── -->
+<div class="phone-shell">
+
+  <!-- Side buttons -->
+  <div class="btn-silent"></div>
+  <div class="btn-vol-up"></div>
+  <div class="btn-vol-down"></div>
+  <div class="btn-power"></div>
+
+  <div class="phone-frame">
+    <div class="phone-screen">
+
+      <!-- Notch -->
+      <div class="notch">
+        <div class="notch-camera"></div>
+        <div class="notch-speaker"></div>
+      </div>
+
+      <!-- Home Indicator -->
+      <div class="home-indicator"></div>
+
+      <!-- Scrollable App -->
+      <div class="app-scroll">
+        <div class="app-root">
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <div class="signal-bars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span class="wifi-icon">▲</span>
+              <div class="battery-icon"><div class="battery-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Top Nav -->
+          <div class="top-nav">
+            <div class="back-btn">←</div>
+            <span class="nav-title">Credit Decision</span>
+            <div class="share-btn">⬆</div>
+          </div>
+
+          <!-- Scrollable Content -->
+          <div class="scroll-content">
+
+            <!-- USSD Notice -->
+            <div class="ussd-notice">
+              <span class="ussd-icon">📲</span>
+              <span>Result also sent via SMS. Dial <strong>*1234#</strong> anytime to check score without data.</span>
+            </div>
+
+            <!-- Greeting Banner -->
+            <div class="greeting-banner">
+              <div class="greeting-label">Decision Report · Feb 24, 2026</div>
+              <div class="greeting-name">Hello, <span>Chidi Okonkwo</span> 👋</div>
+              <div class="greeting-loan">Personal Loan · <strong>₦350,000</strong> · Ref: KAI-2026-004821</div>
+              <div class="decision-chip">
+                <span class="chip-dot"></span>
+                <span class="chip-text">Approved</span>
+                <span class="chip-rate">&nbsp;24% p.a · 12 months</span>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs-row">
+              <button class="tab-pill active">Explanation</button>
+              <button class="tab-pill">All Signals</button>
+              <button class="tab-pill">Improve</button>
+              <button class="tab-pill">Audit Log</button>
+            </div>
+
+            <!-- Score Card -->
+            <div class="score-card">
+              <div class="score-ring-wrap">
+                <svg width="96" height="96" viewBox="0 0 100 100">
+                  <circle class="ring-track" cx="50" cy="50" r="45"/>
+                  <circle class="ring-fill" cx="50" cy="50" r="45"/>
+                </svg>
+                <div class="score-center-abs">
+                  <div class="score-num">716</div>
+                  <div class="score-outof">/ 900</div>
+                </div>
+              </div>
+              <div class="score-meta">
+                <div class="score-meta-label">KreditAI Score</div>
+                <div class="score-meta-band">Good ✓</div>
+                <div class="score-meta-pct">Top 34% in Nigeria</div>
+                <div class="score-pills">
+                  <span class="score-pill">BVN Verified</span>
+                  <span class="score-pill">NIN Linked</span>
+                  <span class="score-pill">94% conf.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Factors -->
+            <div class="section-header">
+              <span class="section-title">Why you were approved</span>
+              <span class="section-count">4 factors</span>
+            </div>
+            <div class="factors-list">
+
+              <div class="factor-card">
+                <div class="factor-top">
+                  <div class="factor-left">
+                    <div class="factor-icon fi-green">🏪</div>
+                    <div>
+                      <div class="factor-name">Kiosk & Market Income</div>
+                      <div class="factor-source">via Moniepoint · OPay POS · GTB</div>
+                    </div>
+                  </div>
+                  <span class="impact-tag tag-pos">+Strong</span>
+                </div>
+                <div class="factor-bar-bg"><div class="factor-bar fb-green" style="--w:85%"></div></div>
+                <div class="factor-desc">₦180,000–₦210,000 monthly POS inflow. 18 consistent months of verified trading income.</div>
+              </div>
+
+              <div class="factor-card">
+                <div class="factor-top">
+                  <div class="factor-left">
+                    <div class="factor-icon fi-green">🤝</div>
+                    <div>
+                      <div class="factor-name">Ajo / Thrift Contributions</div>
+                      <div class="factor-source">via PiggyVest · Cowrywise · ALAT</div>
+                    </div>
+                  </div>
+                  <span class="impact-tag tag-pos">+Strong</span>
+                </div>
+                <div class="factor-bar-bg"><div class="factor-bar fb-green" style="--w:78%"></div></div>
+                <div class="factor-desc">₦15,000/month thrift — no missed cycle in 14 months. Savings discipline = strong credit proxy.</div>
+              </div>
+
+              <div class="factor-card">
+                <div class="factor-top">
+                  <div class="factor-left">
+                    <div class="factor-icon fi-amber">📱</div>
+                    <div>
+                      <div class="factor-name">Mobile Money Activity</div>
+                      <div class="factor-source">via MTN MoMo · OPay · Palmpay</div>
+                    </div>
+                  </div>
+                  <span class="impact-tag tag-neu">~Moderate</span>
+                </div>
+                <div class="factor-bar-bg"><div class="factor-bar fb-amber" style="--w:58%"></div></div>
+                <div class="factor-desc">Regular airtime & bill payments. 2 irregular months (Jun, Oct) — minor flag, within threshold.</div>
+              </div>
+
+              <div class="factor-card">
+                <div class="factor-top">
+                  <div class="factor-left">
+                    <div class="factor-icon fi-red">📄</div>
+                    <div>
+                      <div class="factor-name">CRC Credit Bureau History</div>
+                      <div class="factor-source">via CRC · FirstCentral · XDS</div>
+                    </div>
+                  </div>
+                  <span class="impact-tag tag-neg">−Weak</span>
+                </div>
+                <div class="factor-bar-bg"><div class="factor-bar fb-red" style="--w:32%"></div></div>
+                <div class="factor-desc">Thin formal file — 1 repaid microfinance loan. Offset by strong alternative signals.</div>
+              </div>
+
+            </div>
+
+            <!-- Alt Data -->
+            <div class="section-header">
+              <span class="section-title">Alternative Data Used</span>
+              <span class="section-count">14 sources</span>
+            </div>
+            <div class="signals-grid">
+              <div class="signal-tile">
+                <span class="signal-tile-icon">🏧</span>
+                <div class="signal-tile-label">POS Settlements</div>
+                <div class="signal-tile-value">₦3.2M+</div>
+                <div class="signal-tile-sub">18 months via Moniepoint</div>
+                <div class="tile-bar tb-g"></div>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-tile-icon">💰</span>
+                <div class="signal-tile-label">Ajo Streak</div>
+                <div class="signal-tile-value">14 months</div>
+                <div class="signal-tile-sub">No missed thrift cycle</div>
+                <div class="tile-bar tb-g"></div>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-tile-icon">💡</span>
+                <div class="signal-tile-label">NEPA / IKEDC</div>
+                <div class="signal-tile-value">10/12</div>
+                <div class="signal-tile-sub">2 late — rainy season</div>
+                <div class="tile-bar tb-a"></div>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-tile-icon">📦</span>
+                <div class="signal-tile-label">DSTV / Showmax</div>
+                <div class="signal-tile-value">Active</div>
+                <div class="signal-tile-sub">12 months uninterrupted</div>
+                <div class="tile-bar tb-g"></div>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-tile-icon">🚌</span>
+                <div class="signal-tile-label">Spend Stability</div>
+                <div class="signal-tile-value">Low risk</div>
+                <div class="signal-tile-sub">No volatile patterns</div>
+                <div class="tile-bar tb-g"></div>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-tile-icon">📵</span>
+                <div class="signal-tile-label">Airtime Pattern</div>
+                <div class="signal-tile-value">Regular</div>
+                <div class="signal-tile-sub">MTN active 24+ months</div>
+                <div class="tile-bar tb-g"></div>
+              </div>
+            </div>
+
+            <!-- Plain Language -->
+            <div class="plain-card">
+              <div class="plain-card-header">
+                <div class="plain-icon">🤖</div>
+                <span class="plain-title">In plain English (Naija style)</span>
+              </div>
+              <p class="plain-text">
+                Chidi, our AI approved you mainly because your <strong>market business dey perform well</strong> — POS inflows from Moniepoint show consistent trading income. Your <strong>ajo contributions no break</strong> in over a year — that shows serious discipline. Your formal credit file is thin (like many Nigerians who don't borrow from banks), but your day-to-day money behaviour tells us you're reliable. We looked beyond your bank statement. 🇳🇬
+              </p>
+              <div class="tag-row">
+                <span class="plain-tag pt-pos">✓ POS income verified</span>
+                <span class="plain-tag pt-pos">✓ Ajo discipline</span>
+                <span class="plain-tag pt-pos">✓ BVN/NIN clean</span>
+                <span class="plain-tag pt-neg">✗ Thin bureau file</span>
+                <span class="plain-tag pt-neg">✗ 2 late NEPA bills</span>
+              </div>
+            </div>
+
+            <!-- Improve -->
+            <div class="section-header">
+              <span class="section-title">To get a better rate next time</span>
+            </div>
+            <div class="improve-list">
+              <div class="improve-item">
+                <div class="improve-num">1</div>
+                <div class="improve-action">Pay electricity bills on time — even in wet season</div>
+                <div class="improve-desc">2 late IKEDC payments dragged your utility score. Set a reminder for 1st of every month.</div>
+                <div class="improve-delta">↑ Est. +20–30 points over 6 months</div>
+              </div>
+              <div class="improve-item">
+                <div class="improve-num">2</div>
+                <div class="improve-action">Link your other accounts (Access, UBA, FCMB)</div>
+                <div class="improve-desc">More account data = higher confidence. Use "Connect Accounts" in your dashboard.</div>
+                <div class="improve-delta">↑ Est. +15–25 points immediately</div>
+              </div>
+              <div class="improve-item">
+                <div class="improve-num">3</div>
+                <div class="improve-action">Take and repay a small Kuda/Carbon loan first</div>
+                <div class="improve-desc">Building bureau history with small repaid loans significantly boosts your CRC score.</div>
+                <div class="improve-delta">↑ Est. +35–50 points over 12 months</div>
+              </div>
+            </div>
+
+            <!-- Audit -->
+            <div class="section-header">
+              <span class="section-title">Transparency & Compliance</span>
+            </div>
+            <div class="audit-strip">
+              <div class="audit-row">
+                <span class="audit-key">Model</span>
+                <span class="audit-val">KreditAI v2.4 · SHAP+LIME</span>
+              </div>
+              <div class="audit-row">
+                <span class="audit-key">Decision ID</span>
+                <span class="audit-val">KAI-20260224-004821</span>
+              </div>
+              <div class="audit-row">
+                <span class="audit-key">Regulator</span>
+                <span class="audit-val">CBN · FCCPC Compliant</span>
+              </div>
+              <div class="audit-row">
+                <span class="audit-key">BVN</span>
+                <span class="audit-val">****5821 ✓ Verified</span>
+              </div>
+              <div class="audit-row">
+                <span class="audit-key">Bureaus</span>
+                <span class="audit-val">CRC · FirstCentral · XDS</span>
+              </div>
+              <div class="audit-row">
+                <span class="audit-key">Appeal</span>
+                <span class="audit-val">0800-KREDIT · 7 days</span>
+              </div>
+            </div>
+
+          </div><!-- end scroll-content -->
+
+          <!-- Bottom CTA -->
+          <div class="bottom-cta">
+            <button class="cta-btn">
+              <span>Accept ₦350,000 Loan</span> <span>→</span>
+            </button>
+            <div class="cta-sub">Disbursement to your GTB in &lt; 2 hours · No hidden charges</div>
+          </div>
+
+        </div><!-- app-root -->
+      </div><!-- app-scroll -->
+
+    </div><!-- phone-screen -->
+  </div><!-- phone-frame -->
+
+</div><!-- phone-shell -->
+
+<script>
+  document.querySelectorAll('.tab-pill').forEach(t => {
+    t.addEventListener('click', function() {
+      document.querySelectorAll('.tab-pill').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
